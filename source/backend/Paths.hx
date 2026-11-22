@@ -17,7 +17,6 @@ import flash.media.Sound;
 
 import haxe.Json;
 
-
 #if MODS_ALLOWED
 import backend.Mods;
 #end
@@ -336,13 +335,13 @@ class Paths
 			for(mod in Mods.getGlobalMods())
 				if (FileSystem.exists(mods('$mod/$key')))
 					return true;
-
-			if (FileSystem.exists(mods(Mods.currentModDirectory + '/' + key)) || FileSystem.exists(mods(key)))
-				return true;
 			#if (linux || ios)
 				else if (FileSystem.exists(findFile('$mod/$key')))
 					return true;
 			#end
+
+			if (FileSystem.exists(mods(Mods.currentModDirectory + '/' + key)) || FileSystem.exists(mods(key)))
+				return true;
 			
 			if (FileSystem.exists(mods('$key')))
 				return true;
@@ -350,7 +349,6 @@ class Paths
 			else if (FileSystem.exists(findFile(key)))
 				return true;
 			#end
-
 		}
 		#end
 
@@ -552,6 +550,14 @@ class Paths
 			var fileToCheck:String = mods(mod + '/' + key);
 			if(FileSystem.exists(fileToCheck))
 				return fileToCheck;
+			#if (linux || ios)
+			else
+			{
+				var newPath:String = findFile(key);
+				if (newPath != null)
+					return newPath;
+			}
+			#end
 		}
 		return #if mobile Sys.getCwd() + #end 'mods/' + key;
 	}
